@@ -1,6 +1,8 @@
 """Student Notes - a small Flask web application that stores notes in PostgreSQL."""
 import os
 import time
+import sys
+DEBUG_MODE=True
 
 import psycopg2
 from flask import Flask, jsonify, redirect, render_template, request, url_for
