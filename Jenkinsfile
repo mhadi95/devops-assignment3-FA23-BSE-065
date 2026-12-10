@@ -124,10 +124,17 @@ pipeline {
     // Stage 5: email notification for every result (success and failure)
     post {
         always {
-            emailext(
-                to: '$DEFAULT_RECIPIENTS',
-                subject: "Jenkins Build #${BUILD_NUMBER} - ${currentBuild.currentResult}: ${JOB_NAME}",
-                body: """Jenkins CI/CD pipeline finished.
+            script {
+                // report.xml exists only if Stage 4 ran; otherwise send the lint report
+                def hasReport = fileExists('reports/report.xml')
+                def note = hasReport ?
+                    'The Selenium test report (report.xml, JUnit XML format) is attached.' :
+                    'The pipeline stopped before Stage 4, so the Selenium tests did not run ' +
+                    'and no report.xml was produced. The flake8 lint report is attached instead.'
+                emailext(
+                    to: '$DEFAULT_RECIPIENTS',
+                    subject: "Jenkins Build #${BUILD_NUMBER} - ${currentBuild.currentResult}: ${JOB_NAME}",
+                    body: """Jenkins CI/CD pipeline finished.
 
 Job: ${JOB_NAME}
 Build number: ${BUILD_NUMBER}
@@ -135,10 +142,11 @@ Status: ${currentBuild.currentResult}
 Build URL: ${BUILD_URL}
 Test results: ${BUILD_URL}testReport/
 
-The Selenium test report (report.xml, JUnit XML format) is attached.
+${note}
 """,
-                attachmentsPattern: 'reports/report.xml'
-            )
+                    attachmentsPattern: hasReport ? 'reports/report.xml' : 'reports/flake8.txt'
+                )
+            }
         }
     }
 }
