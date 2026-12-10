@@ -1,0 +1,6 @@
+.git
+venv
+reports
+selenium-tests
+Jenkinsfile
+__pycache__
